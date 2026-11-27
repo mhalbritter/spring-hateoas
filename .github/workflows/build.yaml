@@ -11,6 +11,9 @@ jobs:
     name: Build project
     if: ${{ !endsWith(github.repository, '-commercial') }}
     runs-on: ubuntu-latest
+    env:
+      # Step conditions can't read secrets. Without the secret, e.g. on PRs from forks, Central is used directly.
+      HAS_MAVEN_MIRROR: ${{ secrets.MAVEN_MIRROR_URL != '' }}
 
     steps:
 
@@ -22,7 +25,20 @@ jobs:
       with:
         distribution: 'temurin'
         java-version: 17
-        cache: 'maven'
+        # cache: 'maven'
+
+    # Proves the build doesn't bypass the mirror
+    - name: Blackhole Maven Central
+      if: ${{ env.HAS_MAVEN_MIRROR == 'true' }}
+      uses: mhalbritter/maven-central-proxying/.github/actions/blackhole-maven-central@main
+
+    - name: Set up Maven Central mirror
+      if: ${{ env.HAS_MAVEN_MIRROR == 'true' }}
+      uses: mhalbritter/maven-central-proxying/.github/actions/maven-central-mirror@main
+      with:
+        url: ${{ secrets.MAVEN_MIRROR_URL }}
+        username: ${{ secrets.MAVEN_MIRROR_USERNAME }}
+        password: ${{ secrets.MAVEN_MIRROR_PASSWORD }}
 
     - name: Build with Maven
       run: ./mvnw -B
