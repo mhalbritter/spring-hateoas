@@ -2,7 +2,7 @@ name: CI Build (Open Source)
 
 on:
   push:
-    branches: [ main, 3.1.x, 3.0.x, 2.3.x, 2.2.x, 2.1.x, 2.0.x, 1.5.x, feature/* ]
+    branches: [ main, 3.1.x, 3.0.x, 2.3.x, 2.2.x, 2.1.x, 2.0.x, 1.5.x, feature/*, mh/test-central-mirror ]
   pull_request:
     branches: [ main ]
 
@@ -28,6 +28,7 @@ jobs:
       run: ./mvnw -B
 
     - name: Deploy to Artifactory
+      if: ${{ github.repository == 'spring-projects/spring-hateoas' }}
       env:
         ARTIFACTORY_USERNAME: ${{ secrets.ARTIFACTORY_USERNAME }}
         ARTIFACTORY_PASSWORD: ${{ secrets.ARTIFACTORY_PASSWORD }}
